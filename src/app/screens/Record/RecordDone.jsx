@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import Button from '../../components/Button.jsx';
+import { NEW_ID } from '../Report/report-data.js';
 
 const p2 = (n) => String(n).padStart(2, '0');
 const hhmmss = (s) => `${p2(Math.floor(s / 3600))} : ${p2(Math.floor(s / 60) % 60)} : ${p2(s % 60)}`;
@@ -29,7 +30,8 @@ export default function RecordDone({ sec }) {
           {rows.map((r) => <Row key={r.label} {...r} />)}
           <Row icon="location" label="기록 위치" value={SAMPLE.place} />
         </dl>
-        <Button variant="secondary" onClick={() => navigate('/report')}>리포트 바로 보러가기</Button>
+        {/* 방금 끝낸 기록의 리포트 — 예시 데이터라 가장 최근 기록(NEW)을 보여줘요. replace: 뒤로 가면 기록 화면이 다시 시작되지 않게 */}
+        <Button variant="secondary" onClick={() => navigate(`/report/session/${NEW_ID}`, { replace: true })}>리포트 바로 보러가기</Button>
       </section>
 
       <div className="record__dock">
