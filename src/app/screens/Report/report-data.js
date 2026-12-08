@@ -36,7 +36,7 @@ export function bestOf(metric) {
   const top = SESSIONS.reduce((a, b) => (valueOf(b, metric) > valueOf(a, metric) ? b : a));
   return { value: `${valueOf(top, metric)}${UNITS[metric]}`, date: monthDay(top.date) };
 }
-export const BEST = Object.fromEntries(['catch', 'avg', 'longest', 'count'].map((k) => [k, bestOf(k)]));
+export const BEST = {};   // 기록이 새로 생기면 그 자리에서 다시 계산해요 (refresh)
 export const latestOf = (metric) => `${valueOf(SESSIONS[0], metric)}${UNITS[metric]}`;
 
 // 첫 기록 모음 (피그마 값)
@@ -50,7 +50,7 @@ const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 export const dateParts = (iso) => { const d = new Date(`${iso}T00:00:00`); return { m: d.getMonth() + 1, d: d.getDate(), dow: DOW[d.getDay()] }; };
 export const longDate = (iso) => { const p = dateParts(iso); return `${p.m}월 ${p.d}일 ${p.dow}요일`; };
 export const shortDate = (iso) => { const p = dateParts(iso); return `${String(p.m).padStart(2, '0')}/${String(p.d).padStart(2, '0')}`; };
-export const NEW_ID = SESSIONS[0].id; // 가장 최근 기록에 NEW
+export let NEW_ID = SESSIONS[0].id; // 가장 최근 기록에 NEW
 
 // ─── 종합 (피그마 04_Report 500:3250) ───
 // 칩마다 보여줄 글자 — 피그마엔 캐치율만 그려져 있어서 나머지는 같은 틀로 맞췄어요
@@ -82,3 +82,46 @@ export function segmentRates() {
     return { label, rate: paddle ? Math.round((caught / paddle) * 100) : 0 };
   });
 }
+
+// ─── 새로 끝낸 기록 (기록 화면 → 여기에 더해져요) ───
+// 날짜는 오늘, 기록 위치는 피그마 값(죽도), 잴 수 없는 숫자는 기존 기록과 비슷한 범위의 랜덤 값이에요.
+// 이 탭(브라우저 창)을 닫으면 사라져요 (sessionStorage)
+const REC_KEY = 'fing.records';
+const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const pick = (arr) => arr[rand(0, arr.length - 1)];
+const p2 = (n) => String(n).padStart(2, '0');
+const isoOf = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+
+function refresh() {
+  SESSIONS.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0)));   // 최근 → 오래된
+  NEW_ID = SESSIONS[0].id;
+  for (const k of METRIC_ORDER) BEST[k] = bestOf(k);
+}
+
+/** 기록 하나 만들기 (랜덤 예시 값) */
+export function makeRecord(startedAt = new Date()) {
+  const seg = [0, 1, 2].map(() => { const paddle = rand(6, 8); return [rand(2, 4), paddle]; });
+  const caught = seg.reduce((a, x) => a + x[0], 0);
+  const paddle = seg.reduce((a, x) => a + x[1], 0);
+  const avg = rand(4, 8);
+  return {
+    id: `r${startedAt.getTime()}`, at: startedAt.getTime(), date: isoOf(startedAt), spot: '죽도',
+    height: rand(5, 9) / 10, rides: caught + rand(0, 3), minutes: rand(40, 60),
+    catch: Math.round((caught / paddle) * 100), paddle, caught, avg, longest: avg + rand(2, 6), seg,
+    cond: { period: rand(6, 11), wind: rand(2, 6), temp: rand(19, 24), tide: pick(['사리', '조금']) },
+    distance: rand(30, 60) / 100,   // km — 기록 완료 화면에만 써요
+  };
+}
+
+/** 기록 더하기 — 리포트·홈 숫자가 바로 바뀌어요 */
+export function addRecord(rec) {
+  SESSIONS.push(rec);
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(REC_KEY) || '[]');
+    sessionStorage.setItem(REC_KEY, JSON.stringify([...saved, rec]));
+  } catch { /* 저장이 안 돼도 이번 화면에선 보여요 */ }
+  refresh();
+}
+
+try { for (const r of JSON.parse(sessionStorage.getItem(REC_KEY) || '[]')) if (r?.id && !SESSIONS.some((s) => s.id === r.id)) SESSIONS.push(r); } catch { /* 없으면 그냥 시작 */ }
+refresh();

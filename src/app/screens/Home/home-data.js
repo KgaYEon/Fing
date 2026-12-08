@@ -36,10 +36,11 @@ export const BEST = REPORT_BEST;
 export const BEST_ORDER = ['catch', 'count', 'avg', 'longest']; // 피그마 순서
 
 // 시트에 보이는 "최근 기록 : …" (가장 최근 서핑)
-export const LATEST = { catch: latestOf('catch'), avg: latestOf('avg'), longest: latestOf('longest'), count: latestOf('count') };
+// (새 기록이 더해지면 바로 바뀌게, 꺼낼 때마다 계산해요)
+export const LATEST = Object.defineProperties({}, Object.fromEntries(['catch', 'avg', 'longest', 'count'].map((k) => [k, { get: () => latestOf(k), enumerable: true }])));
 
 // 최근 기록 (오래된 것 → 최근, 7번)
-export const RECENT = SESSIONS.slice(0, 7).reverse().map((s) => ({
+export const recentList = () => SESSIONS.slice(0, 7).reverse().map((s) => ({
   date: shortDate(s.date), catch: valueOf(s, 'catch'), avg: valueOf(s, 'avg'), longest: valueOf(s, 'longest'), count: valueOf(s, 'count'),
 }));
 export const UNIT = { catch: '%', avg: '초', longest: '초', count: '개' };

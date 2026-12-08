@@ -3,10 +3,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Chip } from '../../components/Chip.jsx';
 import Icon from '../../components/Icon.jsx';
-import { METRICS, RECENT, UNIT } from './home-data.js';
+import { METRICS, recentList, UNIT } from './home-data.js';
 
 export default function RecentRecords({ metric, onSet }) {
   const list = useRef(null);
+  const RECENT = recentList();   // 새 기록이 더해지면 바로 보여요
   const [edge, setEdge] = useState({ left: false, right: false });
   const max = Math.max(...RECENT.map((r) => r[metric]));
 
