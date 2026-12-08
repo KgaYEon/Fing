@@ -1,6 +1,6 @@
 // 서핑별 — 피그마 04-1_ReportBySession (기본 500:3687 · 고름 500:3723 · 필터 500:3759)
 // 카드를 누르면 골라져요(파란 테두리) · 고른 카드를 다시 누르면 빠져요 · 최대 2개
-// 아래 "비교하기": 2개 → 두 기록 비교 / 1개 → 그 기록을 평균과 비교(상세) / 0개 → 못 눌러요
+// 아래 버튼: 0개 → "비교하기"(못 눌러요) / 1개 → "기록 보기"(그 기록 상세) / 2개 → "비교하기"(두 기록 비교)
 // 비교 화면에 갔다 돌아와도 고른 상태가 남아요
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -58,7 +58,7 @@ export default function Sessions() {
         ))}
       </main>
       <div className="report__dock">
-        <Button disabled={picked.length === 0} onClick={compare}>비교하기</Button>
+        <Button disabled={picked.length === 0} onClick={compare}>{picked.length === 1 ? '기록 보기' : '비교하기'}</Button>
       </div>
     </>
   );
