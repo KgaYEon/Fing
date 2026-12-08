@@ -51,3 +51,34 @@ export const dateParts = (iso) => { const d = new Date(`${iso}T00:00:00`); retur
 export const longDate = (iso) => { const p = dateParts(iso); return `${p.m}월 ${p.d}일 ${p.dow}요일`; };
 export const shortDate = (iso) => { const p = dateParts(iso); return `${String(p.m).padStart(2, '0')}/${String(p.d).padStart(2, '0')}`; };
 export const NEW_ID = SESSIONS[0].id; // 가장 최근 기록에 NEW
+
+// ─── 종합 (피그마 04_Report 500:3250) ───
+// 칩마다 보여줄 글자 — 피그마엔 캐치율만 그려져 있어서 나머지는 같은 틀로 맞췄어요
+export const SUMMARY_TEXT = {
+  catch: { avg: '평균 캐치율', recent: '최근 5회 캐치율' },
+  avg: { avg: '평균 라이딩', recent: '최근 5회 평균 라이딩' },
+  longest: { avg: '평균 최장 라이딩', recent: '최근 5회 최장 라이딩' },
+  count: { avg: '평균 파도 수', recent: '최근 5회 파도 수' },
+};
+export const unitOf = (metric) => UNITS[metric];
+const mean = (list, metric) => (list.length ? Math.round(list.reduce((a, s) => a + valueOf(s, metric), 0) / list.length) : 0);
+export const monthDayShort = (iso) => { const p = dateParts(iso); return `${p.m}/${p.d}`; };
+
+/** 나의 최근 기록 — 전체 평균 · 처음 3번과 차이 · 최근 5회 */
+export function recentSummary(metric) {
+  const oldest = [...SESSIONS].reverse();       // 오래된 → 최근
+  const avg = mean(SESSIONS, metric);
+  const first3 = mean(oldest.slice(0, 3), metric);
+  const recent5 = oldest.slice(-5).map((s) => ({ id: s.id, date: monthDayShort(s.date), value: valueOf(s, metric) }));
+  return { avg, count: SESSIONS.length, diff: avg - first3, recent5 };
+}
+
+// 시간대별(초반·중반·후반) 캐치율 — 모든 기록을 합쳐서 계산
+export const SEGMENTS = ['초반', '중반', '후반'];
+export function segmentRates() {
+  return SEGMENTS.map((label, i) => {
+    const caught = SESSIONS.reduce((a, s) => a + s.seg[i][0], 0);
+    const paddle = SESSIONS.reduce((a, s) => a + s.seg[i][1], 0);
+    return { label, rate: paddle ? Math.round((caught / paddle) * 100) : 0 };
+  });
+}

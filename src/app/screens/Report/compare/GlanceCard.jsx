@@ -11,12 +11,13 @@ const VIEWS = [
 ];
 
 const change = (d, up, down, same) => (d > 0 ? up(d) : d < 0 ? down(-d) : same);
+const Em = ({ children }) => <em className="report-glance__em">{children}</em>;   // 피그마: 바뀐 숫자만 파랑
 
 function CatchView({ a, b }) {
   const d = b.catch - a.catch;
   return (
     <>
-      <p className="report-glance__head">{change(d, (n) => `캐치율이 ${n}%p 올랐어요`, (n) => `캐치율이 ${n}%p 내렸어요`, '캐치율이 같아요')}</p>
+      <p className="report-glance__head">{change(d, (n) => <>캐치율이 <Em>{n}%p 올랐어요</Em></>, (n) => <>캐치율이 <Em>{n}%p 내렸어요</Em></>, '캐치율이 같아요')}</p>
       <BarPair rows={[
         { label: a.name, note: ` (${a.paddle}개 중 ${a.caught}개)`, value: `${a.catch}%`, ratio: a.catch / 100 },
         { label: b.name, note: ` (${b.paddle}개 중 ${b.caught}개)`, value: `${b.catch}%`, ratio: b.catch / 100, strong: d > 0 },
@@ -28,7 +29,7 @@ function CatchView({ a, b }) {
 function TimeView({ a, b }) {
   const best = (e) => e.seg.map(([c, p]) => pct(c, p)).reduce((bi, v, i, arr) => (v > arr[bi] ? i : bi), 0);
   const ba = best(a); const bb = best(b);
-  const head = ba === bb ? `두 기록 모두 ${SEG_LABELS[bb]}에 가장 잘 탔어요` : `${b.name}에는 ${SEG_LABELS[bb]}에 가장 잘 탔어요`;
+  const head = ba === bb ? <>두 기록 모두 <Em>{SEG_LABELS[bb]}</Em>에 가장 잘 탔어요</> : <>{b.name}에는 <Em>{SEG_LABELS[bb]}</Em>에 가장 잘 탔어요</>;
   return (
     <>
       <p className="report-glance__head">{head}</p>
@@ -51,7 +52,7 @@ function RideView({ a, b }) {
   const scale = Math.max(a.longest, b.longest) * 1.4;
   return (
     <>
-      <p className="report-glance__head">{change(d, (n) => `라이딩 한 번이 ${n}초 늘었어요`, (n) => `라이딩 한 번이 ${n}초 줄었어요`, '라이딩 시간이 비슷해요')}</p>
+      <p className="report-glance__head">{change(d, (n) => <>라이딩 한 번이 <Em>{n}초 늘었어요</Em></>, (n) => <>라이딩 한 번이 <Em>{n}초 줄었어요</Em></>, '라이딩 시간이 비슷해요')}</p>
       <BarPair title="평균 라이딩 시간" rows={[
         { label: a.name, value: `${a.avg}초`, ratio: a.avg / scale },
         { label: b.name, value: `${b.avg}초`, ratio: b.avg / scale, strong: b.avg > a.avg },

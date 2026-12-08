@@ -1,5 +1,6 @@
 // 기록 상세 비교 / 보기 — 피그마 "record cards" (비교 종목 · 과거기록 · 최근기록)
-// 최근 기록이 더 좋아지면 파란색, 나빠지면 빨간색
+// 비교(04-2): 종목 이름이 파랑, 숫자는 그대로
+// 상세(04-3): 종목 이름은 검정, 최근 기록이 더 좋아지면 파란색 · 나빠지면 빨간색
 const ROWS = [
   { key: 'caught', label: '캐치 횟수', unit: '회' },
   { key: 'catch', label: '캐치율', unit: '%' },
@@ -8,17 +9,17 @@ const ROWS = [
   { key: 'count', label: '1시간 파도 수', unit: '개' },
 ];
 
-export default function DetailRows({ title, a, b, labels = [a.name, b.name] }) {   // 머리글은 위 막대그래프처럼 날짜로
+export default function DetailRows({ title, a, b, labels = ['과거기록', '최근기록'], colored = false }) {
   return (
     <section className="report__sec" aria-labelledby="rows-title">
       <h2 className="report__sec-title" id="rows-title">{title}</h2>
-      <table className="report-rows">
+      <table className={`report-rows${colored ? '' : ' report-rows--plain'}`}>
         <thead>
           <tr><th scope="col">비교 종목</th><th scope="col">{labels[0]}</th><th scope="col">{labels[1]}</th></tr>
         </thead>
         <tbody>
           {ROWS.map((r) => {
-            const tone = b[r.key] > a[r.key] ? 'up' : b[r.key] < a[r.key] ? 'down' : '';
+            const tone = !colored ? '' : b[r.key] > a[r.key] ? 'up' : b[r.key] < a[r.key] ? 'down' : '';
             return (
               <tr key={r.key}>
                 <th scope="row">{r.label}</th>
