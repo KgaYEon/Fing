@@ -1,0 +1,54 @@
+/* 기록 — 피그마 "기록" 섹션 (433:2663)
+   위치는 피그마 402px 화면(상태바 38px 아래) 기준, 간격은 4px 단위로 내림.
+   피그마의 Ping/gray 색(#121212 · #8C8C8C · 테두리 #C9C9C9)은 토큰에 없어서
+   가장 가까운 토큰(txt/black · txt/placeholder · neutral/600)으로 바꿨어요. */
+.record { overflow-y: auto; align-items: center; background: var(--color-bg); text-align: center; }
+
+/* 위: 상태 아이콘 · 제목 · 시간 */
+.record__top { display: flex; flex-direction: column; align-items: center; width: 241px; padding-top: 72px; }
+.record__state { display: grid; place-items: center; height: 32px; margin-bottom: var(--space-8); }
+.record__dot { width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--color-neutral-700); }
+.record__bars { display: flex; align-items: center; gap: var(--space-4); height: 30px; }
+.record__bars i { width: 7px; height: 24px; border-radius: var(--radius-full); background: var(--color-btn-default); animation: rec-bar 1.2s ease-in-out infinite; }
+.record__bars i:nth-child(2) { height: 30px; animation-delay: .2s; }
+.record__bars i:nth-child(3) { animation-delay: .4s; }
+@keyframes rec-bar { 50% { transform: scaleY(.7); } }
+@media (prefers-reduced-motion: reduce) { .record__bars i { animation: none; } }
+
+.record__title { margin: 0; font: var(--text-title-3); color: var(--color-txt-black); }
+.record__start { margin: 2px 0 0; font: var(--text-caption-1); font-weight: 400; color: var(--color-txt-placeholder); }
+
+.record__timer { display: flex; flex-direction: column; align-items: center; gap: var(--space-32); margin-top: 36px; width: 100%; }
+.record__time { margin: 0; font: 500 48px/57px var(--font-pretendard); letter-spacing: -0.96px; font-variant-numeric: tabular-nums; color: var(--color-txt-black); transition: color .2s ease; }
+.record.is-paused .record__time { color: var(--color-txt-placeholder); }
+.record__status { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); }
+.record__chip { padding: var(--space-8) var(--space-16); border: 0; border-radius: var(--radius-full); background: var(--color-btn-light); font: var(--text-caption-2); color: var(--color-btn-default); cursor: pointer; }
+.record.is-paused .record__chip { background: var(--color-btn-white); box-shadow: inset 0 0 0 1px var(--color-str-gray); color: var(--color-txt-placeholder); }
+.record__chip:focus-visible { outline: 2px solid var(--color-str-primary); outline-offset: 2px; }
+.record__note { margin: 0; font: var(--text-caption-2); font-weight: 400; color: var(--color-txt-placeholder); }
+
+/* 아래: 정지 버튼 (길게 누르면 테두리가 파랗게 차올라요) */
+.record__bottom { display: flex; flex-direction: column; align-items: center; gap: var(--space-24); margin-top: auto; padding-bottom: 148px; }
+.record__stop { position: relative; display: grid; place-items: center; width: 102px; height: 102px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .15s ease; }
+.record__stop:active { transform: scale(.96); }
+.record__stop:focus-visible { outline: 2px solid var(--color-str-primary); outline-offset: 4px; }
+.record__ring { position: absolute; inset: 0; border-radius: inherit; --p: 0deg; background: conic-gradient(var(--color-btn-default) var(--p), var(--color-neutral-600) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
+@property --p { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.record__stop.is-holding .record__ring { --p: 360deg; transition: --p var(--hold) linear; }
+.record__square { width: 33px; height: 33px; border-radius: 5px; background: var(--color-btn-default); }   /* 피그마 ic/stop */
+.record__hint { margin: 0; font: var(--text-caption-1); font-weight: 400; color: var(--color-txt-placeholder); }
+
+/* 완료 */
+.record--done { padding: 0 var(--space-20); }
+.record__done-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding-top: 88px; }
+.record__done-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: var(--radius-16); background: var(--color-btn-light); color: var(--color-btn-default); }
+.record__sum { display: flex; flex-direction: column; gap: var(--space-32); width: 100%; margin-top: var(--space-28); padding: var(--space-24) var(--space-24) var(--space-32); border-radius: var(--radius-16); background: var(--color-btn-white); box-shadow: inset 0 0 0 1px var(--color-str-pri-light); }
+.record__sum-title { margin: 0; font: var(--text-title-4); line-height: 24px; color: var(--color-txt-semiblack); }
+.record__rows { display: flex; flex-direction: column; gap: var(--space-24); margin: calc(var(--space-12) * -1) 0 0; padding-top: var(--space-24); border-top: 1px solid var(--color-str-gray); }
+.record__row { display: flex; align-items: center; justify-content: space-between; font: var(--text-body-3); color: var(--color-txt-semiblack); }
+.record__row:last-child { padding-top: var(--space-24); border-top: 1px solid var(--color-str-gray); }
+.record__row dt { display: flex; align-items: center; gap: var(--space-12); }
+.record__row dd { margin: 0; white-space: nowrap; }
+.record__row-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-4); background: var(--color-btn-light); color: var(--color-btn-default); }
+.record__dock { width: 100%; margin-top: auto; padding-bottom: var(--space-28); }
+.record__dock .button, .record__sum .button { width: 100%; }

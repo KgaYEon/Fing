@@ -7,6 +7,7 @@ import Login from './screens/Login/Login.jsx';
 import Onboarding from './screens/Onboarding/Onboarding.jsx';
 import { STEP_ROUTES } from './screens/Onboarding/steps.js';
 import Home from './screens/Home/Home.jsx';
+import Record from './screens/Record/Record.jsx';
 import Report from './screens/Report/Report.jsx';
 import ReportCompare from './screens/Report/ReportCompare.jsx';
 import ReportDetail from './screens/Report/ReportDetail.jsx';
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="welcome" replace />} />
         </Route>
         <Route path="/home" element={<Home />} />
+        <Route path="/record" element={<Record />} />
         <Route path="/report" element={<Report />} />
         <Route path="/report/sessions" element={<Report />} />
         <Route path="/report/compare" element={<ReportCompare />} />
